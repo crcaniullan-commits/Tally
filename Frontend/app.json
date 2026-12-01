@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "Tally",
+    "slug": "tally",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icono-tally.png",
+    "scheme": "tally",
+    "userInterfaceStyle": "light",
+    "ios": {},
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#eaedfa",
+        "foregroundImage": "./assets/images/icono-tally-adaptativo.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#eaedfa",
+          "image": "./assets/images/logo-tally.png",
+          "imageWidth": 200
+        }
+      ],
+      "expo-font",
+      "expo-secure-store",
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "color": "#8778cd"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
