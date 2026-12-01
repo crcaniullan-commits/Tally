@@ -89,16 +89,19 @@ export async function agregarPendiente(
   return aPendiente(creado);
 }
 
-// PATCH → edita cliente, monto y fecha (el backend no permite cambiar la nota) y reprograma el aviso
+// PATCH → edita cliente, monto, fecha y comentario, y reprograma el aviso
 export async function actualizarPendiente(
   empresaId: string,
   token: string,
   id: string,
-  datos: { cliente: string; monto: number; vence: string },
+  datos: { cliente: string; monto: number; vence: string; nota: string },
 ): Promise<void> {
   await peticion(API.deudor(empresaId, id), {
     metodo: 'PATCH',
-    cuerpo: { nombre: datos.cliente.trim().slice(0, MAX_CLIENTE), monto: datos.monto, fecha_limite: `${datos.vence}T12:00:00Z` },
+    cuerpo: {
+      nombre: datos.cliente.trim().slice(0, MAX_CLIENTE), monto: datos.monto,
+      fecha_limite: `${datos.vence}T12:00:00Z`, descripcion: datos.nota.trim(),
+    },
     token,
   });
   await programarAviso(empresaId, id, datos.cliente, datos.monto, datos.vence);
@@ -110,12 +113,21 @@ export async function reprogramarAvisos(empresaId: string, token: string): Promi
   for (const p of lista) await programarAviso(empresaId, p.id, p.cliente, p.monto, p.vence);
 }
 
-// PATCH /paid → lo marca como pagado (sale de la lista) y cancela su aviso.
-// El backend aún no tiene DELETE para deudas: "Quitar" también usa esta ruta.
+// PATCH /pagada → lo marca como pagado (sale de la lista) y cancela su aviso
 export async function marcarPagado(empresaId: string, token: string, pendiente: Pendiente): Promise<void> {
   await peticion(API.pagarDeudor(empresaId, pendiente.id), { metodo: 'PATCH', token });
+  await cancelarAvisoDe(empresaId, pendiente.id);
+}
+
+// DELETE → borra un pago pendiente que se anotó por error ("Quitar") y cancela su aviso
+export async function eliminarPendiente(empresaId: string, token: string, pendiente: Pendiente): Promise<void> {
+  await peticion(API.deudor(empresaId, pendiente.id), { metodo: 'DELETE', token });
+  await cancelarAvisoDe(empresaId, pendiente.id);
+}
+
+async function cancelarAvisoDe(empresaId: string, id: string): Promise<void> {
   const avisos = await leerLocal<Avisos>(claveAvisos(empresaId), {});
-  await cancelarAviso(avisos[pendiente.id]);
-  delete avisos[pendiente.id];
+  await cancelarAviso(avisos[id]);
+  delete avisos[id];
   await guardarLocal(claveAvisos(empresaId), avisos);
 }

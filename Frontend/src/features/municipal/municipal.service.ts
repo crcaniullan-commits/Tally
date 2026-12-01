@@ -9,6 +9,7 @@ export type ClaveAcceso = {
   code: string;
   redeemed_at: string | null;
   expires_at: string | null;
+  revoked_at?: string | null;
   created_at: string;
 };
 
@@ -44,7 +45,33 @@ export function buscarPorRut(rut: string, token: string): Promise<UsuarioMunicip
   return peticion<UsuarioMunicipal>(API.usuarioPorRut(limpio), { token });
 }
 
-// Historial de claves emitidas desde este celular (el backend aún no tiene un listado)
+// El backend guarda las claves pero no el correo al que se enviaron:
+// el correo se recuerda en el celular (por id de clave) y se une con el listado del backend.
 const CLAVE_LOCAL = 'claves_emitidas';
-export const listarClavesEmitidas = () => leerLocal<ClaveEmitida[]>(CLAVE_LOCAL, []);
+const leerLocales = () => leerLocal<ClaveEmitida[]>(CLAVE_LOCAL, []);
 export const guardarClavesEmitidas = (lista: ClaveEmitida[]) => guardarLocal(CLAVE_LOCAL, lista);
+
+// GET /v1/aplicacion/claves/ → claves emitidas por este funcionario (de 100 en 100, las más nuevas primero)
+async function listarClavesBackend(token: string): Promise<ClaveAcceso[]> {
+  const todas: ClaveAcceso[] = [];
+  for (let desplazamiento = 0; desplazamiento < 1000; desplazamiento += 100) {
+    const pagina = (await peticion<ClaveAcceso[]>(`${API.claves}?limite=100&desplazamiento=${desplazamiento}`, { token })) ?? [];
+    todas.push(...pagina);
+    if (pagina.length < 100) break;
+  }
+  return todas;
+}
+
+// Listado completo: claves del backend + correo guardado en el celular.
+// Si el backend no responde, se muestra lo guardado en el celular.
+export async function listarClavesEmitidas(token: string | null): Promise<ClaveEmitida[]> {
+  const locales = await leerLocales();
+  if (!token) return locales;
+  try {
+    const remotas = await listarClavesBackend(token);
+    const correoDe = new Map(locales.map((c) => [c.id, c.email]));
+    return remotas.map((c) => ({ ...c, email: correoDe.get(c.id) ?? '—', revocada: !!c.revoked_at }));
+  } catch {
+    return locales;
+  }
+}

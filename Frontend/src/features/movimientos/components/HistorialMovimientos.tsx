@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import Icono from '../../../shared/components/Icono';
 import { colors } from '../../../shared/theme/colors';
@@ -53,6 +53,9 @@ type Props = {
 // Lista de movimientos de Registros: vista abreviada o detallada, con lápiz para editar
 export default function HistorialMovimientos({ movimientos, cargando = false, titulo = 'Movimientos', detallada = false, derechaTitulo, onEditar }: Props) {
   const { t } = useEscala();
+  // Se dibujan de a 25 para que la lista (y el cambio abreviada/detallada) sea rápida aunque haya muchos registros
+  const [cantidad, setCantidad] = useState(25);
+  const visibles = movimientos.slice(0, cantidad);
 
   const lapiz = (m: Movimiento) => onEditar && (
     <Pressable hitSlop={10} onPress={() => onEditar(m)} style={{ padding: t(4), borderRadius: t(6), backgroundColor: colors.lavandaSuave }}>
@@ -80,13 +83,12 @@ export default function HistorialMovimientos({ movimientos, cargando = false, ti
         <Text style={{ fontFamily: fonts.medio, fontSize: t(12), color: colors.textoSecundario, textAlign: 'center', paddingVertical: t(16) }}>
           No hay movimientos para mostrar.
         </Text>
-      ) : movimientos.map((m) => {
+      ) : visibles.map((m) => {
         const esIngreso = m.tipo === 'ingreso';
         const color = esIngreso ? colors.ingreso : colors.egreso;
         const monto = `${esIngreso ? '+' : '-'}$${formatearMonto(m.monto)}`;
         const tarjeta = {
           backgroundColor: colors.superficie, borderRadius: t(12), borderWidth: 1, borderColor: colors.lavandaOnda,
-          boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.05)',
         };
 
         if (!detallada) {
@@ -122,12 +124,20 @@ export default function HistorialMovimientos({ movimientos, cargando = false, ti
             </View>
             <View style={{ gap: t(3), paddingTop: t(8), borderTopWidth: 1, borderTopColor: colors.lavandaSuave }}>
               {fila('Fecha', fechaLarga(m.fecha))}
-              {esIngreso && fila('Método de pago', m.metodo || '—')}
+              {fila('Método de pago', m.metodo || '—')}
               {fila('Comentario', m.nota || 'Sin comentario')}
             </View>
           </View>
         );
       })}
+
+      {movimientos.length > cantidad && (
+        <Pressable onPress={() => setCantidad(cantidad + 25)} style={{ alignItems: 'center', paddingVertical: t(10), borderRadius: t(12), backgroundColor: colors.lavandaSuave }}>
+          <Text style={{ fontFamily: fonts.negrita, fontSize: t(12), color: colors.lavanda }}>
+            Ver más ({movimientos.length - cantidad} restantes)
+          </Text>
+        </Pressable>
+      )}
     </View>
   );
 }

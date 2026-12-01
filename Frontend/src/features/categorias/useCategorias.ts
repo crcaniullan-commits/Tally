@@ -57,7 +57,7 @@ export function useCategorias() {
         avisar('¡Categoría actualizada!');
         return editada;
       }
-      const creada = await crearCategoria(nombre, empresa.id, token);
+      const creada = await crearCategoria(nombre, tipo, empresa.id, token);
       await guardarEstilo(empresa.id, creada.id, { ...estilo, tipo });
       const nueva: Categoria = {
         id: creada.id, nombre: creada.nombre, clave: creada.id, propia: true, tipo,

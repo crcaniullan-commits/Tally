@@ -33,7 +33,7 @@ export async function registrarMovimiento(d: DatosRegistro, empresaId: string, t
     await crearIngreso({ monto: d.monto, metodo: d.metodo as MetodoPago, categoriaId: idReal, nota: d.nota }, empresaId, token);
     return { mensaje: '¡Ingreso registrado!', icono: 'check-circle', categoriaCreada };
   }
-  await crearGasto({ monto: d.monto, categoriaId: idReal, nota: d.nota }, empresaId, token);
+  await crearGasto({ monto: d.monto, metodo: d.metodo as MetodoPago, categoriaId: idReal, nota: d.nota }, empresaId, token);
   return { mensaje: '¡Egreso registrado!', icono: 'check-circle', categoriaCreada };
 }
 

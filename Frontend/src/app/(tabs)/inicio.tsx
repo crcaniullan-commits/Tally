@@ -145,8 +145,8 @@ export default function Inicio() {
           <View style={[tarjeta, { gap: t(14) }]}>
             <SelectorCategorias tipo={tipo} categorias={cats} categoriaId={categoriaId} onElegir={setCategoriaId} onArrastrando={setArrastrando} />
 
-            {/* Método de pago: solo ingresos (el backend no guarda método en los egresos) */}
-            {esIngreso && <SelectorMetodo metodo={metodo} onCambiar={setMetodo} />}
+            {/* Método de pago (ingresos y egresos). "Pago pendiente" solo aparece en ingresos. */}
+            <SelectorMetodo metodo={metodo} onCambiar={setMetodo} conPendiente={esIngreso} />
 
             {esPendiente && <DatosPagoPendiente cliente={cliente} onCliente={setCliente} vence={vence} onVence={setVence} />}
 

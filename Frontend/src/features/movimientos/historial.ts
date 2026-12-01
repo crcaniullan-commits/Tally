@@ -25,7 +25,8 @@ function armarHistorial(ingresos: IngresoApi[], gastos: GastoApi[], categorias: 
     })),
     ...gastos.map((g) => ({
       id: g.id, tipo: 'egreso' as const, monto: g.monto, nota: g.descripcion ?? '', fecha: new Date(g.created_at),
-      metodo: '', metodoId: null, categoriaId: g.category_id, ...estilo(g.category_id),
+      metodo: metodosPago.find((m) => m.id === g.payment_method)?.nombre ?? '', metodoId: g.payment_method ?? null,
+      categoriaId: g.category_id, ...estilo(g.category_id),
     })),
   ];
   return lista.sort((a, b) => b.fecha.getTime() - a.fecha.getTime());

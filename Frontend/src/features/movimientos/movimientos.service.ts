@@ -16,6 +16,7 @@ export type IngresoApi = {
 export type GastoApi = {
   id: string;
   monto: number;
+  payment_method?: MetodoPago; // Desde la migración 13 los gastos también guardan método de pago
   category_id: string;
   descripcion: string | null;
   fecha: string;
@@ -37,15 +38,15 @@ export function crearIngreso(
   });
 }
 
-// POST /expenses → registra un gasto (el backend aún no guarda método de pago en los gastos)
+// POST /gastos → registra un egreso (con su método de pago)
 export function crearGasto(
-  datos: { monto: number; categoriaId: string; nota: string },
+  datos: { monto: number; metodo: MetodoPago; categoriaId: string; nota: string },
   empresaId: string,
   token: string,
 ): Promise<GastoApi> {
   return peticion<GastoApi>(API.gastos(empresaId), {
     metodo: 'POST',
-    cuerpo: { monto: datos.monto, category_id: datos.categoriaId, descripcion: nota(datos.nota) },
+    cuerpo: { monto: datos.monto, payment_method: datos.metodo, category_id: datos.categoriaId, descripcion: nota(datos.nota) },
     token,
   });
 }
@@ -95,8 +96,7 @@ export async function actualizarMovimiento(
   empresaId: string,
   token: string,
 ): Promise<void> {
-  const cuerpo: Record<string, unknown> = { monto: nuevo.monto, category_id: nuevo.categoriaId, descripcion: nuevo.nota.trim() };
-  if (original.tipo === 'ingreso') cuerpo.payment_method = nuevo.metodo ?? 'efectivo';
+  const cuerpo = { monto: nuevo.monto, payment_method: nuevo.metodo ?? 'efectivo', category_id: nuevo.categoriaId, descripcion: nuevo.nota.trim() };
   const ruta = original.tipo === 'ingreso' ? API.ingreso(empresaId, original.id) : API.gasto(empresaId, original.id);
   await peticion(ruta, { metodo: 'PATCH', cuerpo, token });
 }

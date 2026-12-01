@@ -40,7 +40,7 @@ export default function ModalMovimiento({ movimiento, categorias, onCerrar, onCa
     if (!movimiento) return;
     setMonto(String(movimiento.monto));
     setCategoriaId(movimiento.categoriaId);
-    setMetodo((movimiento.metodoId as MetodoPago) ?? null);
+    setMetodo((movimiento.metodoId as MetodoPago) ?? 'efectivo');
     setNota(movimiento.nota);
   }, [movimiento]);
 
@@ -48,7 +48,7 @@ export default function ModalMovimiento({ movimiento, categorias, onCerrar, onCa
   const esIngreso = movimiento.tipo === 'ingreso';
   const opciones = categorias.filter((c) => c.tipo === movimiento.tipo || c.tipo === 'ambos');
   const montoNumero = Number(monto.replace(/\D/g, ''));
-  const incompleto = !montoNumero || !categoriaId || (esIngreso && !metodo);
+  const incompleto = !montoNumero || !categoriaId || !metodo;
 
   async function guardar() {
     const categoria = categorias.find((c) => c.id === categoriaId);
@@ -113,14 +113,10 @@ export default function ModalMovimiento({ movimiento, categorias, onCerrar, onCa
           {opciones.map((c) => chip(c.clave, c.nombre, c.id === categoriaId, () => setCategoriaId(c.id), c.icono, c.color))}
         </ScrollView>
 
-        {esIngreso && (
-          <>
-            <Text style={etiqueta}>Método de pago</Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t(6) }}>
-              {metodosPago.map((m) => chip(m.id, m.nombre, m.id === metodo, () => setMetodo(m.id), m.icono))}
-            </View>
-          </>
-        )}
+        <Text style={etiqueta}>Método de pago</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: t(6) }}>
+          {metodosPago.map((m) => chip(m.id, m.nombre, m.id === metodo, () => setMetodo(m.id), m.icono))}
+        </View>
 
         <Text style={etiqueta}>Comentario</Text>
         <TextInput value={nota} onChangeText={setNota} maxLength={100} placeholder="Nota opcional" multiline

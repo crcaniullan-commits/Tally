@@ -50,7 +50,7 @@ export default function Municipal() {
   const [encontrado, setEncontrado] = useState<UsuarioMunicipal | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
 
-  useEffect(() => { listarClavesEmitidas().then(setClaves); }, []);
+  useEffect(() => { listarClavesEmitidas(token).then(setClaves); }, [token]);
 
   async function actualizarLista(nueva: ClaveEmitida[]) {
     setClaves(nueva);
@@ -193,7 +193,7 @@ export default function Municipal() {
             />
           )}
           {claves.length === 0 ? (
-            <Text style={texto}>Aún no has generado claves desde este dispositivo.</Text>
+            <Text style={texto}>Aún no has generado claves.</Text>
           ) : claves.map((c) => (
             <View key={c.id} style={{ borderRadius: 14, borderWidth: 1.5, borderColor: colors.lavandaSuave, padding: 12, gap: 8 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

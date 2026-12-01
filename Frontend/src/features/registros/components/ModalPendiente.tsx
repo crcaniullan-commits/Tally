@@ -11,7 +11,7 @@ import { useEscala } from '../../../shared/utils/escala';
 import { aDMA, aISO, desdeISO, hoy } from '../../../shared/utils/fechas';
 import { traducirError } from '../../auth/errores';
 import { useSesion } from '../../auth/SesionContext';
-import { actualizarPendiente, agregarPendiente, marcarPagado, MAX_CLIENTE, Pendiente } from '../../pendientes/pendientes';
+import { actualizarPendiente, MAX_CLIENTE, Pendiente } from '../../pendientes/pendientes';
 
 type Props = { pendiente: Pendiente | null; onCerrar: () => void; onCambio: () => void };
 
@@ -45,13 +45,7 @@ export default function ModalPendiente({ pendiente, onCerrar, onCambio }: Props)
     if (!token || !empresa || !pendiente || incompleto) return;
     setGuardando(true);
     try {
-      if (nota.trim() !== pendiente.nota.trim()) {
-        // El backend aún no permite editar el comentario: se crea el pago corregido y se quita el original
-        await agregarPendiente(empresa.id, token, { cliente, monto: montoNumero, vence: aISO(vence), nota });
-        await marcarPagado(empresa.id, token, pendiente);
-      } else {
-        await actualizarPendiente(empresa.id, token, pendiente.id, { cliente, monto: montoNumero, vence: aISO(vence) });
-      }
+      await actualizarPendiente(empresa.id, token, pendiente.id, { cliente, monto: montoNumero, vence: aISO(vence), nota });
       avisar('¡Pago pendiente actualizado!', 'clock');
       onCambio();
       onCerrar();

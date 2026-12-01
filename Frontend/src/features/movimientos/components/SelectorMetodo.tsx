@@ -5,10 +5,10 @@ import { fonts } from '../../../shared/theme/fonts';
 import { useEscala } from '../../../shared/utils/escala';
 import { ID_PENDIENTE, metodosPago } from '../metodosPago';
 
-type Props = { metodo: string; onCambiar: (metodo: string) => void };
+type Props = { metodo: string; onCambiar: (metodo: string) => void; conPendiente?: boolean };
 
-// Método de pago (grilla de 4) y botón "Pago pendiente" (Historia 008). Solo se muestra en ingresos.
-export default function SelectorMetodo({ metodo, onCambiar }: Props) {
+// Método de pago (grilla de 4). En ingresos se agrega el botón "Pago pendiente" (Historia 008).
+export default function SelectorMetodo({ metodo, onCambiar, conPendiente = true }: Props) {
   const { t } = useEscala();
   const esPendiente = metodo === ID_PENDIENTE;
   return (
@@ -33,8 +33,8 @@ export default function SelectorMetodo({ metodo, onCambiar }: Props) {
         })}
       </View>
 
-      {/* Pago pendiente: siempre destacado con borde naranjo */}
-      <Pressable
+      {/* Pago pendiente: siempre destacado con borde naranjo (solo ingresos) */}
+      {conPendiente && <Pressable
         onPress={() => onCambiar(esPendiente ? 'efectivo' : ID_PENDIENTE)}
         style={({ pressed }) => ({
           flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: t(6), paddingVertical: t(7),
@@ -44,7 +44,7 @@ export default function SelectorMetodo({ metodo, onCambiar }: Props) {
       >
         <Icono nombre={esPendiente ? 'check-circle' : 'clock'} tamano={t(14)} color={esPendiente ? colors.superficie : colors.naranjo} />
         <Text style={{ fontFamily: fonts.extra, fontSize: t(11), color: esPendiente ? colors.superficie : colors.naranjo }}>Pago pendiente</Text>
-      </Pressable>
+      </Pressable>}
     </View>
   );
 }

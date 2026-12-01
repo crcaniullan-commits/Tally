@@ -9,7 +9,7 @@ import { listarCategorias, obtenerIdReal } from '../../categorias/categorias.ser
 import Chip from '../../movimientos/components/Chip';
 import { MetodoPago, metodosPago } from '../../movimientos/metodosPago';
 import { crearIngreso } from '../../movimientos/movimientos.service';
-import { listarPendientes, marcarPagado, Pendiente } from '../../pendientes/pendientes';
+import { eliminarPendiente, listarPendientes, marcarPagado, Pendiente } from '../../pendientes/pendientes';
 import Boton from '../../../shared/components/Boton';
 import BarraTitulo from '../../../shared/components/BarraTitulo';
 import Icono from '../../../shared/components/Icono';
@@ -95,7 +95,7 @@ export default function PanelPendientes({ selector, onCambio }: { selector: Reac
     });
     if (!ok || !empresa || !token) return;
     try {
-      await marcarPagado(empresa.id, token, p);
+      await eliminarPendiente(empresa.id, token, p);
       avisar('Pago pendiente quitado', 'trash');
       cargar();
     } catch (error) {
@@ -148,13 +148,20 @@ export default function PanelPendientes({ selector, onCambio }: { selector: Reac
                     <View style={{ flex: 1 }}>
                       <Text numberOfLines={1} style={{ fontFamily: fonts.negrita, fontSize: t(12), color: colors.texto }}>{p.cliente}</Text>
                       <Text numberOfLines={1} style={{ fontFamily: fonts.medio, fontSize: t(10), color: est.color }}>
-                        {est.texto} • {aDMA(desdeISO(p.vence))}{p.nota ? ` • ${p.nota}` : ''}
+                        {est.texto} • Paga el {aDMA(desdeISO(p.vence))}
                       </Text>
                     </View>
                     <Text style={{ fontFamily: fonts.extra, fontSize: t(12), color: colors.naranjo }}>${formatearMonto(p.monto)}</Text>
                     <Pressable hitSlop={10} onPress={() => setEditando(p)} style={{ padding: t(4), borderRadius: t(6), backgroundColor: colors.lavandaSuave }}>
                       <Icono nombre="pencil" tamano={t(11)} color={colors.lavanda} />
                     </Pressable>
+                  </View>
+                  {/* Comentario siempre visible y completo */}
+                  <View style={{ flexDirection: 'row', gap: t(6), paddingTop: t(8), borderTopWidth: 1, borderTopColor: colors.lavandaSuave }}>
+                    <Text style={{ fontFamily: fonts.negrita, fontSize: t(11), color: colors.textoSecundario }}>Comentario</Text>
+                    <Text style={{ flex: 1, fontFamily: fonts.medio, fontSize: t(11), color: p.nota ? colors.texto : colors.textoSecundario }}>
+                      {p.nota || 'Sin comentario'}
+                    </Text>
                   </View>
                   <View style={{ flexDirection: 'row', gap: t(8) }}>
                     {botonChico('Marcar pagado', colors.verde, colors.verdeSuave, () => { setMetodo('efectivo'); setCobrando(p); })}

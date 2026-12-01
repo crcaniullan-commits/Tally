@@ -1,6 +1,6 @@
 import { API } from '../../shared/api/rutas';
 import { peticion } from '../../shared/api/cliente';
-import { Categoria, CategoriaApi, categoriasPredeterminadas, PREFIJO_LOCAL } from './categorias';
+import { aTipoApi, Categoria, CategoriaApi, categoriasPredeterminadas, PREFIJO_LOCAL, TipoMovimiento } from './categorias';
 
 const ruta = (empresaId: string) => API.categorias(empresaId);
 
@@ -9,18 +9,19 @@ export async function listarCategorias(empresaId: string, token: string): Promis
   return (await peticion<CategoriaApi[]>(ruta(empresaId), { token })) ?? [];
 }
 
-// POST → crea una categoría propia de la empresa
-export function crearCategoria(nombre: string, empresaId: string, token: string): Promise<CategoriaApi> {
-  return peticion<CategoriaApi>(ruta(empresaId), { metodo: 'POST', cuerpo: { nombre: nombre.trim() }, token });
+// POST → crea una categoría propia de la empresa, de ingresos o de egresos ("gasto" en el backend)
+export function crearCategoria(nombre: string, tipo: TipoMovimiento, empresaId: string, token: string): Promise<CategoriaApi> {
+  return peticion<CategoriaApi>(ruta(empresaId), { metodo: 'POST', cuerpo: { nombre: nombre.trim(), tipo: aTipoApi(tipo) }, token });
 }
 
-// Devuelve el id real de una categoría. Si es una predeterminada que aún no existe
-// en el backend, la crea en ese momento (solo pasa la primera vez que se usa).
+// Devuelve el id real de una categoría. Las predeterminadas ya existen en el backend como globales;
+// solo si el backend no la tuviera (versión antigua) se crea en ese momento.
 export async function obtenerIdReal(categoria: Categoria, empresaId: string, token: string): Promise<string> {
   if (!categoria.id.startsWith(PREFIJO_LOCAL)) return categoria.id;
   // Se crea con su nombre original (el nombre visible puede estar cambiado solo en el celular)
   const original = categoriasPredeterminadas.find((p) => p.clave === categoria.clave)?.nombre ?? categoria.nombre;
-  const creada = await crearCategoria(original, empresaId, token);
+  const tipo = categoria.tipo === 'egreso' ? 'egreso' : 'ingreso';
+  const creada = await crearCategoria(original, tipo, empresaId, token);
   return creada.id;
 }
 

@@ -20,6 +20,8 @@ const traducciones: Record<string, string> = {
     'la fecha debe tener el formato AAAA-MM-DD': 'La fecha no es válida',
     'el ingreso no fue encontrado': 'Este ingreso ya no existe',
     'el gasto no fue encontrado': 'Este egreso ya no existe',
+    "el tipo de la categoría debe ser 'ingreso' o 'gasto'": 'Elige si la categoría es de ingresos o de egresos',
+    'no se enviaron campos para actualizar': 'No hiciste cambios',
     // Mensajes anteriores (en inglés), por si el backend local aún no está actualizado
     'a user with that email already exists': 'Este correo ya está registrado',
     'a user with that rut already exists': 'Este RUT ya está registrado',
