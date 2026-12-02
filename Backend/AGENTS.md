@@ -98,7 +98,7 @@ Un tag roto no devuelve 400: **el `Validador.Struct` entra en panic** y el `Reco
 
 ## Tests
 
-Paquetes con tests: `cache`, `clavesAcceso`, `auth`, `categories`, `debtors`, `dispositivos`, `empresas`, `excel`, `expenses`, `goals`, `incomes`, `jobs`, `notificaciones`, `paginacion`, `users` y `utilidades`. Sin tests: `bd`, `bdtx`, `informe`, `correo`, `entorno`, `errores`, `intermediario`, `model` y `storage`.
+Paquetes con tests: `cache`, `clavesAcceso`, `auth`, `categories`, `debtors`, `dispositivos`, `empresas`, `excel`, `expenses`, `goals`, `incomes`, `jobs`, `notificaciones`, `paginacion`, `users` y `utilidades`. Sin tests: `bd`, `bdtx`, `correo`, `entorno`, `errores`, `intermediario`, `model` y `storage`.
 
 Convención, un archivo por capa dentro del paquete (tests en `package categories`, no `categories_test`):
 
@@ -182,7 +182,7 @@ Requiere PostgreSQL. Sin `TEST_DB_ADDR`, la suite crea y dropea su propia base.
 
 Las rutas se arman en `cmd/application/routes.go` (`AsignarRutas`), que recibe todo lo cableado; `cmd/application/app.go` arma las dependencias (buscadores con cache, middlewares, SMTP, storage) y las pasa.
 
-`informe` es el único módulo que sigue siendo un esqueleto: tiene `handler.go`, `service.go`, `storage.go` y `router.go` con TODOs, sin lógica ni rutas; obtendrá una sola vez toda la información de un usuario con todas sus empresas o de una sola empresa. El resto está implementado y montado: `excel` sube, lista, descarga y borra archivos `.xlsx` por empresa (binario en `internal/storage`, registro en `excel_files`); `dispositivos` registra y desvincula tokens push; `notificaciones` envía push por Expo y lista el historial; `jobs` corre el recordatorio diario y el aviso de cobros vencidos, a mano o por cron.
+Todos los módulos de dominio están implementados y montados, incluyendo `excel` (sube, lista, descarga y borra archivos `.xlsx` por empresa: binario en `internal/storage`, registro en `excel_files`), `dispositivos` (registra y desvincula tokens push), `notificaciones` (envía push por Expo y lista el historial) y `jobs` (corre el recordatorio diario y el aviso de cobros vencidos, a mano o por cron).
 
 Cableado actual en `cmd/application/routes.go` (`AsignarRutas`), con las dependencias armadas en `cmd/application/app.go`:
 
@@ -197,7 +197,7 @@ Cableado actual en `cmd/application/routes.go` (`AsignarRutas`), con las depende
   - `/jobs` — `POST /recordatorio-diario`, `POST /cobros-vencidos` y `POST /ejecutar-todos` (disparo manual; el cron corre aparte). Solo rol usuario.
   - `/empresas/{empresaID}` — detrás de `MiddlewareEmpresa.EmpresaDelUsuario`: `PATCH /{nombre}` y `DELETE /` de la empresa, más `ingresos` (`POST /`, `GET /`, `PATCH /{ingresoID}`, `DELETE /{ingresoID}`), `gastos` (`POST /`, `GET /`, `PATCH /{gastoID}`, `DELETE /{gastoID}`), `categorias` (`GET /` lista las propias y las globales, `POST /`, `PATCH /{categoriaID}`, `DELETE /{categoria}`), `metas` (prefijo `/metas`: `POST /`, `GET /`, `GET /{metaID}`, `DELETE /{metaID}`, `GET /{metaID}/estado`), `deudas` (prefijo `/deudas`: `POST /`, `GET /`, `PATCH /{deudorID}`, `PATCH /{deudorID}/pagada`, `DELETE /{deudorID}`) y `excel` (prefijo `/excel`: `POST /` sube un `.xlsx` en multipart, `GET /` lista, `GET /{id}` descarga, `DELETE /{id}` borra).
 
-**No montados:** `informe` (esqueleto sin lógica ni rutas). El resto de los módulos con lógica (`clavesAcceso`, `auth`, `categories`, `debtors`, `dispositivos`, `empresas`, `excel`, `expenses`, `goals`, `incomes`, `jobs`, `notificaciones`, `users`) está montado.
+Todos los módulos con lógica (`clavesAcceso`, `auth`, `categories`, `debtors`, `dispositivos`, `empresas`, `excel`, `expenses`, `goals`, `incomes`, `jobs`, `notificaciones`, `users`) están montados.
 
 Variables de entorno que lee el cableado: `ADDR`, `DB_ADDR`, `DB_MAX_OPEN_CONNS` / `DB_MAX_IDLE_CONNS` / `DB_MAX_IDLE_TIME`, `EXTERNAL_URL` (base de la URL de swagger), `JWT_SECRET` (el `iss` y la expiración de 72 h están fijos en `cmd/main.go`), `GMAIL_SMTP_*`, `STORAGE_DRIVER` (`s3` o vacío para disco local), `S3_ENDPOINT` / `S3_REGION` / `S3_BUCKET` / `S3_ACCESS_KEY` / `S3_SECRET_KEY`, `REDIS_URL` (vacío = `cache.Noop`), `EXPO_PUSH_MOCK` (default `false`), `CRON_RECORDATORIO_DIARIO` / `CRON_COBROS_VENCIDOS` (vacío = defaults del scheduler) y `CRON_RUNNER_ENABLED` (default `true`: arranca el cron).
 
@@ -265,15 +265,15 @@ Los tres endpoints `POST /jobs/...` son disparo **manual** y responden **200** c
 
 ## Swagger
 
-Las anotaciones viven en un `swagger.go` por módulo (funciones vacías, no se llaman): `clavesAcceso`, `auth`, `categories`, `debtors`, `dispositivos`, `empresas`, `excel`, `expenses`, `goals`, `incomes`, `jobs`, `notificaciones` y `users`. `informe` no tiene endpoints todavía.
+Las anotaciones viven en un `swagger.go` por módulo (funciones vacías, no se llaman): `clavesAcceso`, `auth`, `categories`, `debtors`, `dispositivos`, `empresas`, `excel`, `expenses`, `goals`, `incomes`, `jobs`, `notificaciones` y `users`.
 
 `docs/docs.go`, `docs/swagger.json` y `docs/swagger.yaml` son **generados**: después de tocar anotaciones o tipos, `go tool task gen-docs` y commiteá el resultado. La UI queda en `/v1/swagger/`. El root de swagger se anota en `cmd/main.go` (`@BasePath /v1`, `@securityDefinitions.apiKey`).
 
 ## CI
 
-`../.github/workflows/test.yml` corre solo el job `backend`: `go mod download`, `go vet ./...`, `go test -race -covermode=atomic -coverprofile=coverage.out ./...`, resumen con `go tool cover` y upload a Codecov (`fail_ci_if_error: false`). Usa `go-version-file: Backend/go.mod` y `working-directory: Backend`. El workflow vive en la raíz del repo porque GitHub Actions solo lee `.github/` del root. Triggers: push a `main`, PRs a `main` y manual.
+`../.github/workflows/test.yml` define dos jobs: `backend` (`go mod download`, `go vet ./...`, `go test -race -covermode=atomic -coverprofile=coverage.out ./...`, resumen con `go tool cover` y upload a Codecov con `fail_ci_if_error: false`) y `publish` (`Publicar imagen (GHCR)`, `needs: backend`, solo en push a `main`: construye `Backend/docker/Dockerfile` con `target: runtime` y publica la imagen en `ghcr.io`). Usa `go-version-file: Backend/go.mod` y `working-directory: Backend`. El workflow vive en la raíz del repo porque GitHub Actions solo lee `.github/` del root. Triggers: push a `main`, PRs a `main` y manual.
 
-El job exporta `CGO_ENABLED: 1` explícito: el runner de ubuntu lo tiene activo por default, pero dejarlo escrito evita que un cambio del runner lo desactive y rompa el job con `-race requires cgo`. El CI **sí** corre con race detector (no usa `scripts/run-tests.sh`): si el job falla, el problema es del código, no del entorno.
+El job `backend` corre con el race detector en `ubuntu-latest` (donde cgo viene activo por defecto, sin `CGO_ENABLED` explícito en el workflow y sin pasar por `scripts/run-tests.sh`): si el job falla, el problema es del código, no del entorno.
 
 El `Dockerfile` de `docker/` tiene tres stages: `builder` (compila `/server` y `/migrate` con `CGO_ENABLED=0`), `test` (corre los tests) y `runtime` (la imagen final). El stage `test` instala `gcc musl-dev` y fija `CGO_ENABLED=1`, porque `golang:alpine` no trae compilador C y sin eso `-race` no puede correr dentro del container. El stage `test` tiene que quedar **antes** del `runtime`: `docker build` sin `--target` usa la última etapa.
 
@@ -282,15 +282,14 @@ El job levanta un service container `postgres:16` (usuario `postgres`, contrase�
 ## Deuda técnica conocida (verificada, sin arreglar)
 
 - La unicidad de categorías es solo a nivel aplicación: hay ventana de carrera entre el chequeo y el `INSERT` (ver esquema). Cerrarla requiere transacción + `pg_advisory_xact_lock` o un `UNIQUE (empresa_id, tipo, nombre)`.
-- `informe` es solo un esqueleto: no tiene handlers, services, stores, rutas ni tests implementados.
 - El storage de archivos tiene dos implementaciones: `DiskStorage` (default, `./data/files`) y `S3Storage` (`internal/storage/s3.go`, cliente S3-compatible con endpoint, region, bucket y credenciales, path-style para R2/S3). Se elige con `STORAGE_DRIVER=s3`; sin eso se usa disco. Además, el borrado de un archivo borra el registro y el objeto, pero si el borrado del objeto falla queda un huérfano en el storage (sin registro, invisible para la API).
 - En la edición de movimientos no se puede **borrar** un campo: mandar `"descripcion": null` o `"category_id": null` equivale a "no tocarlo". Para quitar la categoría de un ingreso hay que hacerlo por otra vía.
 - `GET /v1/aplicacion/usuarios/municipal/{rut}` sigue devolviendo `created_at` y `updated_at` en cero: `ObtenerPorRUT` no selecciona esas columnas (bug conocido, documentado en `tests/report.md`).
 
 ## Otros
 
-- `../Frontend/` tiene la app Expo local en marcha, pero en git solo está versionado `.gitkeep`: el resto (`.env.local`, `.expo/`, `node_modules/`, `pnpm-lock.yaml`) no está en el repo, así que no hay consumidor versionado del contrato JSON todavía.
-- `../Fase 1/` y `../Fase 2/` son carpetas de evidencias del curso, sin código.
+- `../Frontend/` contiene la app Expo versionada en git (`package.json`, `src/`, etc.), separada del backend.
+- `../Fase 1/`, `../Fase 2/` y `../Fase 3/` son carpetas de evidencias del curso, sin código.
 - `docker/` tiene `Dockerfile`, `docker-compose.yml` y `entrypoint.sh` para desplegar la API. El compose de `docker/` levanta `postgres` + `redis` + `tests` (stage `test` del Dockerfile) + `app`; el `docker-compose.yml` de la raíz solo levanta Postgres.
 - `Backend/.gitattributes` normaliza los archivos de texto a LF (`* text=auto eol=lf`, más reglas para `*.sh`, `docker/**`, `*.go`, `*.yml`, `*.sql`, `*.json`). Es una regla **del backend**, no del repo: el `.gitattributes` de la raíz solo tiene la línea de LFS del mp4. Sin esto, en un clone de Windows con `core.autocrlf=true`, `docker/entrypoint.sh` queda con CRLF y el container falla al arrancar con `bad interpreter` (la shebang `#!/bin/sh\r` no matchea). Si tocás un archivo de texto nuevo, no hace falta hacer nada: la regla lo cubre.
 - `.air.toml` configura live reload con `go build -o ./bin/main ./cmd` (la ruta correcta del entrypoint).
