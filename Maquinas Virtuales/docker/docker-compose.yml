@@ -20,7 +20,7 @@ services:
   tests:
     build:
       context: ../../Src/Backend
-      dockerfile: Dockerfile
+      dockerfile: "../../Maquinas Virtuales/docker/Dockerfile"
       additional_contexts:
         scripts: .
       target: test
@@ -47,7 +47,7 @@ services:
   app:
     build:
       context: ../../Src/Backend
-      dockerfile: Dockerfile
+      dockerfile: "../../Maquinas Virtuales/docker/Dockerfile"
       additional_contexts:
         scripts: .
       target: runtime
