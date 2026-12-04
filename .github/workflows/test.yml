@@ -45,23 +45,23 @@ jobs:
       - name: Configurar Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: Backend/go.mod
-          cache-dependency-path: Backend/go.sum
+          go-version-file: Src/Backend/go.mod
+          cache-dependency-path: Src/Backend/go.sum
 
       - name: Descargar dependencias
-        working-directory: Backend
+        working-directory: Src/Backend
         run: go mod download
 
       - name: go vet
-        working-directory: Backend
+        working-directory: Src/Backend
         run: go vet ./...
 
       - name: Tests con race detector y cobertura
-        working-directory: Backend
+        working-directory: Src/Backend
         run: go test -race -covermode=atomic -coverprofile=coverage.out ./...
 
       - name: Resumen de cobertura
-        working-directory: Backend
+        working-directory: Src/Backend
         run: go tool cover -func=coverage.out
 
       # El repo es público, así que el upload funciona sin token.
@@ -70,7 +70,7 @@ jobs:
       - name: Subir cobertura a Codecov
         uses: codecov/codecov-action@v5
         with:
-          directory: ./Backend
+          directory: ./Src/Backend
           files: coverage.out
           flags: backend
           name: backend-${{ github.ref_name }}
@@ -108,8 +108,10 @@ jobs:
       - name: Construir y publicar
         uses: docker/build-push-action@v6
         with:
-          context: ./Backend
-          file: ./Backend/docker/Dockerfile
+          context: ./Src/Backend
+          file: ./Maquinas Virtuales/docker/Dockerfile
+          build-contexts: |
+            scripts=./Maquinas Virtuales/docker
           target: runtime
           push: true
           tags: |

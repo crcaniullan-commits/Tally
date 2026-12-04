@@ -20,7 +20,7 @@ services:
   tests:
     build:
       context: ../../Src/Backend
-      dockerfile: ../../maquinas-virtuales/docker/Dockerfile
+      dockerfile: Dockerfile
       additional_contexts:
         scripts: .
       target: test
@@ -39,7 +39,7 @@ services:
     restart: unless-stopped
     command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
     healthcheck:
-      test: ["cmd", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -47,7 +47,7 @@ services:
   app:
     build:
       context: ../../Src/Backend
-      dockerfile: ../../maquinas-virtuales/docker/Dockerfile
+      dockerfile: Dockerfile
       additional_contexts:
         scripts: .
       target: runtime
