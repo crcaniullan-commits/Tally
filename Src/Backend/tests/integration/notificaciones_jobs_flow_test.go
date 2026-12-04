@@ -3,6 +3,7 @@ package integration
 import (
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/crcaniullan-commits/Tally/internal/model"
 	"github.com/crcaniullan-commits/Tally/tests/integration/testutil"
@@ -170,6 +171,49 @@ func TestNotificacionesJobsFlow(t *testing.T) {
 		for _, d := range dispositivos {
 			require.NotEqual(t, tokenPrueba, d.Token, "el token desvinculado no debe aparecer en la lista")
 		}
+	})
+
+	t.Run("registra con POST y desvincula por body con DELETE", func(t *testing.T) {
+		const tokenBody = "token-flow-notif-body"
+		res := testutil.Request(t, http.MethodPost, "/v1/aplicacion/dispositivos", user.Token, map[string]any{
+			"token":    tokenBody,
+			"platform": "web",
+		})
+		testutil.RequireStatus(t, res, http.StatusNoContent)
+
+		res = testutil.Request(t, http.MethodDelete, "/v1/aplicacion/dispositivos", user.Token, map[string]any{
+			"token": tokenBody,
+		})
+		testutil.RequireStatus(t, res, http.StatusNoContent)
+	})
+
+	t.Run("el historial registra la notificación tras cobros vencidos", func(t *testing.T) {
+		u := testutil.NewUser(t)
+		emp := testutil.CreateEmpresa(t, u)
+		vencida := time.Now().UTC().AddDate(0, 0, -2).Format(time.RFC3339)
+
+		res := testutil.Request(t, http.MethodPost, testutil.EmpresaPath(emp.ID, "/deudas"), u.Token, map[string]any{
+			"nombre":       "Cliente moroso",
+			"monto":        15000,
+			"descripcion":  "cobro vencido",
+			"fecha_limite": vencida,
+		})
+		testutil.RequireStatus(t, res, http.StatusCreated)
+
+		res = testutil.Request(t, http.MethodPost, "/v1/aplicacion/jobs/cobros-vencidos", u.Token, nil)
+		testutil.RequireStatus(t, res, http.StatusOK)
+
+		res = testutil.Request(t, http.MethodGet, "/v1/aplicacion/notificaciones/historial", u.Token, nil)
+		testutil.RequireStatus(t, res, http.StatusOK)
+		historial := testutil.DecodeData[[]model.NotificationLog](t, res)
+
+		encontrado := false
+		for _, h := range historial {
+			if h.UserID == u.ID && h.Kind == "overdue" {
+				encontrado = true
+			}
+		}
+		require.True(t, encontrado, "el historial debe registrar la notificación overdue")
 	})
 }
 

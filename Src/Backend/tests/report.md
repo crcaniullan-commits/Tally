@@ -1,6 +1,6 @@
 # Reporte de tests de integración
 
-Fecha: 2026-11-18
+Fecha: 2026-12-04
 
 Suite HTTP de integración del backend de Tally. Ejercita el router real en memoria
 contra una base PostgreSQL efímera, sin mocks de base de datos.
@@ -34,8 +34,8 @@ Requisitos:
 
 ## Resultado actual
 
-Última corrida completa: 14 flujos, 18 tests top-level y 423 subtests, todos en
-verde (441 líneas `--- PASS`, ~27 s en frío).
+Última corrida completa: 14 flujos, 18 tests top-level y 425 subtests, todos en
+verde (443 líneas `--- PASS`, ~8 s).
 `gofmt -l tests/integration/` y `go vet ./tests/integration/...` sin hallazgos.
 
 | Flujo | Archivo | Resultado | Casos |
@@ -53,7 +53,7 @@ verde (441 líneas `--- PASS`, ~27 s en frío).
 | Archivos Excel | `integration/excel_flow_test.go` | PASS | 20 |
 | Cache | `integration/cache_flow_test.go` | PASS | 6 |
 | Aislamiento multi-empresa | `integration/tenant_isolation_test.go` | PASS | 23 |
-| Dispositivos, Notificaciones y Jobs | `integration/notificaciones_jobs_flow_test.go` | PASS | 37 |
+| Dispositivos, Notificaciones y Jobs | `integration/notificaciones_jobs_flow_test.go` | PASS | 39 |
 
 Los flujos que ejercitan rutas protegidas verifican, salvo las excepciones
 anotadas abajo, una ruta sin token y con token inválido (`401 no autorizado`).
@@ -142,6 +142,12 @@ tests/
   recursos ajenos por ID desde la empresa propia (`404` en el `WHERE`), listados
   que excluyen datos ajenos, categoría ajena rechazada y rol municipal sin
   acceso a empresas.
+- **Dispositivos, Notificaciones y Jobs:** registro/upsert (`PUT` y `POST`),
+  validación de plataforma y token, listado, desvincular por URL param y por
+  body (`DELETE`), envío de prueba con/sin payload, ejecución e idempotencia de
+  `recordatorio-diario`, `cobros-vencidos` y `ejecutar-todos`, verificación de
+  registro `overdue` en `GET /notificaciones/historial` y aislamiento entre
+  usuarios.
 
 ## Bugs del backend documentados
 
@@ -217,10 +223,9 @@ corregidas. El detalle de cada corrección está en la tabla de
 - Scheduler cron real: `PlanificadorJobs` inicia en background desde
   `cmd/application/routes.go`, pero no en el router del suite.
   Los jobs se ejercitan vía HTTP (`POST /jobs/recordatorio-diario`, etc.).
-- Historial de notificaciones post-job: el test verifica que el endpoint `GET /historial` responde 200.
-  La verificación de que `notification_log` contiene una fila específica requeriría datos que activen el filtro SQL
-  del job (usuario sin movimientos hoy / con cobros vencidos), lo que haría el test frágil al horario; se cubre
-  en el test unitario del service.
+- Historial de notificaciones post-job (`daily`): `overdue` queda verificado en
+  integración con un deudor vencido y `GET /notificaciones/historial`; el caso
+  `daily` se cubre en el test unitario del service.
 - Subida de un archivo de más de 10 MB: el tope lo aplica `http.MaxBytesReader` y no se prueba con un cuerpo de 10 MB.
 - Carrera de unicidad de categorías: deuda técnica conocida y no determinista.
 - Borrado en cascada de empresas/ingresos/gastos al borrar un usuario: solo se

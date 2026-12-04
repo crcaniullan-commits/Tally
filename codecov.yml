@@ -2,14 +2,14 @@
 # Este archivo vive en la RAÍZ del repo porque es donde Codecov busca la config.
 
 flags:
-  # Reportes generados por `go test -coverprofile` en Backend/
+  # Reportes generados por `go test -coverprofile` en Src/Backend/
   backend:
     paths:
-      - Backend/
+      - Src/Backend/
   # Cuando exista el frontend, su job subirá los reportes con `flags: frontend`
   frontend:
     paths:
-      - Frontend/
+      - Src/Frontend/
 
 coverage:
   status:
@@ -32,10 +32,10 @@ coverage:
 ignore:
   - "Fase 1/**"
   - "Fase 2/**"
-  - "Backend/docs/**"
-  - "Backend/bin/**"
-  - "Backend/tmp/**"
-  - "Backend/tests/**"
+  - "Src/Backend/docs/**"
+  - "Src/Backend/bin/**"
+  - "Src/Backend/tmp/**"
+  - "Src/Backend/tests/**"
   - "**/*.md"
   - "**/*.sql"
   - "**/*_test.go"
