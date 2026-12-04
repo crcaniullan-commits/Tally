@@ -1,4 +1,5 @@
-import { File, Paths } from 'expo-file-system';
+import { Alert } from 'react-native';
+import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import XLSX from 'xlsx-js-style';
 
@@ -22,15 +23,33 @@ const dos = (n: number) => String(n).padStart(2, '0');
 export const fechaExcel = (f: Date) => `${dos(f.getDate())}-${dos(f.getMonth() + 1)}-${f.getFullYear()}`;
 export const horaExcel = (f: Date) => `${dos(f.getHours())}:${dos(f.getMinutes())}`;
 
-// Guarda el libro como .xlsx (lo abren Excel, Google Sheets y LibreOffice) y abre el menú para compartirlo
+// Genera el .xlsx (lo abren Excel, Google Sheets y LibreOffice) y lo guarda directamente en una carpeta que la persona elige
+// (por ejemplo Descargas). Si se cancela la selección o falla el guardado, abre el menú de compartir como respaldo.
 export async function guardarYCompartir(libro: XLSX.WorkBook, nombreArchivo: string): Promise<void> {
+  // Convierte el libro de Excel en bytes
   const contenido = XLSX.write(libro, { type: 'array', bookType: 'xlsx', compression: true }) as ArrayBuffer;
+  const bytes = new Uint8Array(contenido);
+  const mimeXlsx = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+  try {
+    // Abre el selector del sistema para elegir la carpeta de destino (la persona elige Descargas u otra)
+    const carpeta = await Directory.pickDirectoryAsync();
+    // Crea el archivo dentro de esa carpeta y escribe el contenido
+    const destino = carpeta.createFile(nombreArchivo, mimeXlsx);
+    destino.write(bytes);
+    Alert.alert('Excel guardado', `El archivo "${nombreArchivo}.xlsx" se guardó en la carpeta que elegiste.`);
+    return;
+  } catch {
+    // Si la persona cancela o el guardado falla, se continúa con el menú de compartir
+  }
+
+  // Respaldo: guarda una copia temporal y abre el menú para guardarla o compartirla
   const archivo = new File(Paths.cache, `${nombreArchivo}.xlsx`);
   if (archivo.exists) archivo.delete();
   archivo.create();
-  archivo.write(new Uint8Array(contenido));
+  archivo.write(bytes);
   await Sharing.shareAsync(archivo.uri, {
-    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    mimeType: mimeXlsx,
     dialogTitle: 'Guardar o compartir tu Excel',
     UTI: 'org.openxmlformats.spreadsheetml.sheet',
   });
