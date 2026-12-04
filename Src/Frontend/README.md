@@ -48,7 +48,7 @@ npx expo start
 
 4. Escanear el código QR con **Expo Go**.
 
-Otros comandos disponibles: `npm run android`, `npm run ios`, `npm run web`, `npm run lint` y `npx tsc --noEmit` (verificación de tipos).
+Otros comandos disponibles: `npm run android`, `npm run ios`, `npm run web` y `npx tsc --noEmit` (verificación de tipos).
 
 > **Notificaciones:** los recordatorios son notificaciones locales programadas por el propio celular. En **Expo Go** esta función no está disponible (el resto de la app funciona con normalidad); requiere una app instalada (development build o APK).
 
