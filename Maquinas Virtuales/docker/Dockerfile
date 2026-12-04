@@ -1,3 +1,12 @@
+# Contexto de build esperado: Src/Backend
+# (los COPY son relativos a esa carpeta, salvo entrypoint.sh, que viene del
+# named context "scripts" = maquinas-virtuales/docker)
+#
+# Build manual, desde principal/:
+#   docker build -f maquinas-virtuales/docker/Dockerfile \
+#     --build-context scripts=maquinas-virtuales/docker \
+#     -t app Src/Backend
+
 # Build stage
 FROM golang:1.27-alpine AS builder
 
@@ -33,7 +42,7 @@ WORKDIR /build
 COPY go.mod go.sum ./
 RUN go mod download
 
-# _test.go viven dentro de internal/, así que_copy los incluye
+# Los _test.go viven dentro de internal/, así que este COPY los incluye
 COPY cmd ./cmd
 COPY internal ./internal
 COPY docs ./docs
@@ -52,7 +61,8 @@ WORKDIR /app
 COPY --from=builder /server /app/server
 COPY --from=builder /migrate /app/migrate
 COPY --from=builder /build/migrations /app/migrations
-COPY docker/entrypoint.sh /app/entrypoint.sh
+# Named context "scripts" = maquinas-virtuales/docker (definido en docker-compose.yml)
+COPY --from=scripts /entrypoint.sh /app/entrypoint.sh
 
 RUN chmod +x /app/entrypoint.sh \
     && mkdir -p /app/data/files \

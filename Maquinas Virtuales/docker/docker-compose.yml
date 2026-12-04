@@ -19,8 +19,10 @@ services:
 
   tests:
     build:
-      context: ..
-      dockerfile: docker/Dockerfile
+      context: ../../Src/Backend
+      dockerfile: ../../maquinas-virtuales/docker/Dockerfile
+      additional_contexts:
+        scripts: .
       target: test
     container_name: Tally-tests
     restart: "no"
@@ -44,8 +46,10 @@ services:
 
   app:
     build:
-      context: ..
-      dockerfile: docker/Dockerfile
+      context: ../../Src/Backend
+      dockerfile: ../../maquinas-virtuales/docker/Dockerfile
+      additional_contexts:
+        scripts: .
       target: runtime
     container_name: Tally-api
     restart: unless-stopped
