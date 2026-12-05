@@ -193,4 +193,4 @@ La app programa **recordatorios locales** en el propio celular (registro diario 
 
 ## Metodología
 
-El proyecto se desarrolló con la metodología ágil Scrum, en sprints semanales, a lo largo de las tres fases del curso (Fase 1: definición, Fase 2: desarrollo, Fase 3: cierre y defensa). Las evidencias, la visión del producto, el backlog, la definición de terminado (DoD), el documento de diseño y las retrospectivas están en las carpetas `Fase 1`, `Fase 2` y `Fase 3`.
+El proyecto se desarrolló con la metodología ágil Scrum, en sprints por modulos, a lo largo de las tres fases del curso (Fase 1: definición, Fase 2: desarrollo, Fase 3: cierre y defensa). Las evidencias, la visión del producto, el backlog, la definición de terminado (DoD), el documento de diseño y las retrospectivas están en las carpetas `Fase 1`, `Fase 2` y `Fase 3`.
