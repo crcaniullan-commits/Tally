@@ -3,7 +3,6 @@ package application
 import (
 	"database/sql"
 	"fmt"
-	"net/http"
 	"time"
 
 	"github.com/crcaniullan-commits/Tally/internal/auth"
@@ -23,7 +22,6 @@ import (
 	"github.com/crcaniullan-commits/Tally/internal/notificaciones"
 	"github.com/crcaniullan-commits/Tally/internal/users"
 	"github.com/go-chi/chi/v5"
-	"github.com/go-chi/cors"
 	httpSwagger "github.com/swaggo/http-swagger"
 	"go.uber.org/zap"
 )
@@ -33,16 +31,6 @@ func AsignarRutas(r chi.Router, smtp remitidorCorreo, transactor *bdtx.Transacto
 	buscadorUsuario users.BuscadorUsuarioConCache, pushEnv notificaciones.EnviadorPush) func(r chi.Router) {
 	return func(r chi.Router) {
 		docsURL := fmt.Sprintf("%s/swagger/doc.json", Addr)
-		r.Use(cors.Handler(cors.Options{
-			AllowOriginFunc: func(r *http.Request, origin string) bool {
-				return true // Acepta cualquier origen dinámicamente sin problemas con credenciales
-			},
-			AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
-			AllowedHeaders:   []string{"*"}, // Permite Authorization, Content-Type y cualquier cabecera custom
-			ExposedHeaders:   []string{"Link"},
-			AllowCredentials: true,
-			MaxAge:           300,
-		}))
 		r.Get("/swagger/*", httpSwagger.Handler(httpSwagger.URL(docsURL)))
 		auth.InitModule(r, db, logger, transactor,
 			jwt.Secret, jwt.Iss, jwt.Exp, smtp)

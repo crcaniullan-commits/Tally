@@ -22,6 +22,7 @@ import (
 	"github.com/crcaniullan-commits/Tally/internal/storage"
 	"github.com/crcaniullan-commits/Tally/internal/users"
 	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/cors"
 	"go.uber.org/zap"
 )
 
@@ -142,6 +143,15 @@ func (app *Application) Run() error {
 		pushEnv = notificaciones.NuevoClienteExpoPush(nil)
 	}
 
+	r.Use(cors.Handler(cors.Options{
+		AllowOriginFunc: func(r *http.Request, origin string) bool {
+			return true
+		},
+		AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
+		AllowedHeaders:   []string{"*"},
+		AllowCredentials: true,
+		MaxAge:           300,
+	}))
 	r.Use(intermediario.MiddlewaresGlobales()...)
 
 	r.Route("/v1", AsignarRutas(r, smtp, transactor, empresaRoute, *emMiddl,
