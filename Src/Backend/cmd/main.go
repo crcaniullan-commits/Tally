@@ -26,12 +26,14 @@ import (
 //	@license.name	Apache 2.0
 //	@license.url	http://www.apache.org/licenses/LICENSE-2.0.html
 
-// @BasePath					/v1
+//	@BasePath					/v1
+//	@schemes					https http
 //
-// @securityDefinitions.apiKey	ApiKeyAuth
-// @in							header
-// @name						Authorization
-// @description
+//	@securityDefinitions.apiKey	ApiKeyAuth
+//	@in							header
+//	@name						Authorization
+//	@description
+
 func main() {
 	cfg := application.Config{
 		Addr: entorno.ObtenerCadena("ADDR", ":8080"),
