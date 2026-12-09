@@ -3,6 +3,7 @@ package application
 import (
 	"database/sql"
 	"fmt"
+	"net/http"
 	"time"
 
 	"github.com/crcaniullan-commits/Tally/internal/auth"
@@ -33,11 +34,13 @@ func AsignarRutas(r chi.Router, smtp remitidorCorreo, transactor *bdtx.Transacto
 	return func(r chi.Router) {
 		docsURL := fmt.Sprintf("%s/swagger/doc.json", Addr)
 		r.Use(cors.Handler(cors.Options{
-			AllowedOrigins:   []string{"https://*", "http://*"}, // En producción puedes restringirlo a tus dominios
-			AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
-			AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-CSRF-Token"},
+			AllowOriginFunc: func(r *http.Request, origin string) bool {
+				return true // Acepta cualquier origen dinámicamente sin problemas con credenciales
+			},
+			AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
+			AllowedHeaders:   []string{"*"}, // Permite Authorization, Content-Type y cualquier cabecera custom
 			ExposedHeaders:   []string{"Link"},
-			AllowCredentials: false,
+			AllowCredentials: true,
 			MaxAge:           300,
 		}))
 		r.Get("/swagger/*", httpSwagger.Handler(httpSwagger.URL(docsURL)))
